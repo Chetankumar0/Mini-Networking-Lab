@@ -1,0 +1,70 @@
+! ============================================
+! Mini Networking Lab - Router0 (Cisco 1941)
+! Role: Router-on-a-stick, DHCP server for VLAN 10 and VLAN 20
+! ============================================
+!
+version 15.1
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+no service password-encryption
+!
+hostname Router
+!
+! --- DHCP: reserved addresses (gateway + static devices) ---
+ip dhcp excluded-address 192.168.1.1 192.168.1.20
+ip dhcp excluded-address 192.168.20.1 192.168.20.20
+!
+! --- DHCP pool: VLAN 10 (USERS) ---
+ip dhcp pool USERS
+ network 192.168.1.0 255.255.255.0
+ default-router 192.168.1.1
+ dns-server 192.168.20.10
+!
+! --- DHCP pool: VLAN 20 (IT_SUPPORT) ---
+ip dhcp pool IT_SUPPORT
+ network 192.168.20.0 255.255.255.0
+ default-router 192.168.20.1
+ dns-server 192.168.20.10
+!
+ip cef
+no ipv6 cef
+!
+spanning-tree mode pvst
+!
+! --- Physical trunk-facing interface (no IP, subinterfaces carry the IPs) ---
+interface GigabitEthernet0/0
+ no ip address
+ duplex auto
+ speed auto
+!
+! --- Subinterface: VLAN 10 (USERS) gateway ---
+interface GigabitEthernet0/0.10
+ encapsulation dot1Q 10
+ ip address 192.168.1.1 255.255.255.0
+!
+! --- Subinterface: VLAN 20 (IT_SUPPORT) gateway ---
+interface GigabitEthernet0/0.20
+ encapsulation dot1Q 20
+ ip address 192.168.20.1 255.255.255.0
+!
+! --- Old link (unused after router-on-a-stick), shut down ---
+interface GigabitEthernet0/1
+ ip address 192.168.2.1 255.255.255.0
+ duplex auto
+ speed auto
+ shutdown
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+ip classless
+!
+line con 0
+!
+line aux 0
+!
+line vty 0 4
+ login
+!
+end

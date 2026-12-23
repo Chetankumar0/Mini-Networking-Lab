@@ -1,0 +1,44 @@
+! ============================================
+! Mini Networking Lab - Switch0(1) (Right Switch, Cisco 2960)
+! Role: Access switch for PC3, PC4 + trunk to Left Switch
+! ============================================
+!
+hostname Switch
+!
+spanning-tree mode pvst
+spanning-tree extend system-id
+!
+! --- VLAN database (not shown in running-config on Packet Tracer) ---
+vlan 10
+ name USERS
+vlan 20
+ name IT_SUPPORT
+!
+! --- PC3 (VLAN 10) ---
+interface FastEthernet0/1
+ switchport access vlan 10
+ switchport mode access
+!
+! --- PC4 (VLAN 20) ---
+interface FastEthernet0/2
+ switchport access vlan 20
+ switchport mode access
+!
+! --- Trunk to Left Switch (Fa0/3 <-> Fa0/3) ---
+interface FastEthernet0/3
+ switchport mode trunk
+!
+! --- Fa0/4 to Fa0/24, Gig0/1, Gig0/2: unused, default config ---
+!
+interface Vlan1
+ no ip address
+ shutdown
+!
+line con 0
+!
+line vty 0 4
+ login
+line vty 5 15
+ login
+!
+end
